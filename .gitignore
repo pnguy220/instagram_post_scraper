@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Instaloader / authentication material
+session-*
+*.session
+cookies.txt
+
+# Generated research exports; keep output/.gitkeep tracked
+output/*.csv
+output/*.log
+output/*.summary.json
+!output/.gitkeep
+
+# Editors and operating systems
+.vscode/
+.DS_Store
