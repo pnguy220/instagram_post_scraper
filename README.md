@@ -8,9 +8,11 @@ metadata only and links to the original posts.
 ## Requirements
 
 - Python 3.11 or newer
-- WSL Ubuntu (or another supported Python environment)
+- Windows, macOS, or Linux (including WSL)
 
-Create and activate a virtual environment from the project directory:
+Run the setup commands for your shell from the project directory.
+
+### macOS, Linux, and WSL (Bash or Zsh)
 
 ```bash
 python3 -m venv .venv
@@ -19,11 +21,23 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
+### Windows (PowerShell)
+
+Create a virtual environment and use its Python directly. Activation is optional.
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
 ## Run a collection
 
 The collector starts in anonymous mode only. It does not request credentials,
 load browser cookies, create sessions, download images/videos, or try to work
 around Instagram restrictions.
+
+On macOS, Linux, or WSL, run this from the project directory with the virtual
+environment activated.
 
 ```bash
 python -m src.cli \
@@ -32,6 +46,14 @@ python -m src.cli \
   --end 2026-11-11 \
   --output output/posts.csv
 ```
+
+On Windows PowerShell, run the same collection on one line.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.cli --username example_account --start 2026-08-11 --end 2026-11-11 --output output/posts.csv
+```
+
+Replace `example_account` with the account you want to collect from.
 
 Dates are UTC calendar dates and both endpoints are inclusive. `--max-posts`
 is for testing only and produces a potentially incomplete sample:
