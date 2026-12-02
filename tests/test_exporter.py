@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from src.exporter import CSV_COLUMNS, MANUAL_COLUMNS, write_csv, write_run_summary
+from src.exporter import CSV_COLUMNS, write_csv, write_run_summary
 
 
 class CsvExporterTests(unittest.TestCase):
@@ -24,10 +24,24 @@ class CsvExporterTests(unittest.TestCase):
                 rows = list(csv.DictReader(csv_file))
 
         self.assertEqual(row_count, 1)
-        self.assertEqual(tuple(rows[0]), CSV_COLUMNS)
+        self.assertEqual(
+            tuple(rows[0]),
+            (
+                "post_id",
+                "username",
+                "date_utc",
+                "post_url",
+                "post_type",
+                "carousel_item_count",
+                "image_item_count",
+                "video_item_count",
+                "caption",
+                "likes",
+                "comments",
+            ),
+        )
         self.assertEqual(rows[0]["caption"], record["caption"])
-        for column in MANUAL_COLUMNS:
-            self.assertEqual(rows[0][column], "")
+        self.assertEqual(rows[0]["likes"], "")
 
     def test_export_writes_header_for_no_records(self) -> None:
         with TemporaryDirectory() as temporary_directory:

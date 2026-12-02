@@ -21,33 +21,12 @@ CSV_COLUMNS = (
     "caption",
     "likes",
     "comments",
-    "gender_representation",
-    "ethnic_representation",
-    "sport",
-    "representation_notes",
-    "review_status",
-)
-
-MANUAL_COLUMNS = (
-    "gender_representation",
-    "ethnic_representation",
-    "sport",
-    "representation_notes",
-    "review_status",
 )
 
 
 def normalize_record(record: Mapping[str, Any]) -> dict[str, Any]:
-    """Return one schema-complete record with blank manual research fields.
-
-    Unknown input keys are intentionally ignored. Collection code will provide
-    metadata values in Milestone 2; this function prevents it from ever
-    pre-populating fields intended for manual research.
-    """
-    normalized = {column: record.get(column, "") for column in CSV_COLUMNS}
-    for column in MANUAL_COLUMNS:
-        normalized[column] = ""
-    return normalized
+    """Keep only exported metadata fields and fill missing fields with blanks."""
+    return {column: record.get(column, "") for column in CSV_COLUMNS}
 
 
 def write_csv(records: Iterable[Mapping[str, Any]], output_path: Path) -> int:

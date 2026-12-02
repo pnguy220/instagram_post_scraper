@@ -1,1 +1,1 @@
-"""Instagram metadata research exporter package."""
+"""Instagram post metadata exporter package."""

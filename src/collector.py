@@ -1,4 +1,4 @@
-"""Metadata-only collection and post classification for Instagram research.
+"""Metadata-only collection and classification for Instagram posts.
 
 The module deliberately never calls Instaloader's download methods and never
 reads ``Post.url``, ``PostSidecarNode.display_url``, or video URLs. It uses

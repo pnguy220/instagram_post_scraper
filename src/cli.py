@@ -1,4 +1,4 @@
-"""Command-line parsing and input validation for the research exporter."""
+"""Command-line interface for the Instagram metadata exporter."""
 
 from __future__ import annotations
 
@@ -56,8 +56,8 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the public command-line parser."""
     parser = argparse.ArgumentParser(
         description=(
-            "Export metadata for accessible Instagram posts to a CSV "
-            "for manual research coding. Dates are inclusive UTC calendar dates."
+            "Export metadata for publicly accessible Instagram posts to a CSV. "
+            "Dates are inclusive UTC calendar dates."
         )
     )
     parser.add_argument("--username", required=True, type=parse_username)
@@ -149,10 +149,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         return 1
 
     if options.output.exists():
-        print(
-            f"Warning: replacing {options.output}. Keep manual coding in a separate "
-            "file such as posts_coded.csv."
-        )
+        print(f"Warning: replacing existing CSV {options.output}.")
     try:
         rows_written = write_csv(result.records, options.output)
     except OSError as error:
@@ -211,7 +208,7 @@ def _print_collection_summary(
     rows_written: int,
     summary_path: Path | None,
 ) -> None:
-    """Print collection completeness and omission counts for the researcher."""
+    """Print the collection counts and traversal status."""
     summary = result.summary
     print("Collection summary:")
     print(f"  Posts inspected: {summary.posts_inspected}")

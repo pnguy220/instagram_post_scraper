@@ -1,16 +1,9 @@
-# Instagram Sports Media Research
+# Instagram Post Metadata Collector
 
-A small Python command-line project for exporting metadata about publicly
-accessible Instagram posts to CSV for manual research coding.
-
-The project deliberately does **not** download images or videos, save media
-URLs, perform AI analysis, or populate demographic research fields.
-
-## Status
-
-Milestones 1–3 are complete: the command-line application anonymously
-collects accessible post metadata and creates an Excel-friendly CSV plus a
-small run-summary JSON file.
+A Python command-line tool that collects publicly accessible Instagram post
+metadata for a specified account and date range. It produces an Excel-friendly
+CSV with one row per post and a companion JSON run summary. The tool collects
+metadata only and links to the original posts.
 
 ## Requirements
 
@@ -34,7 +27,7 @@ around Instagram restrictions.
 
 ```bash
 python -m src.cli \
-  --username example_company \
+  --username example_account \
   --start 2026-08-11 \
   --end 2026-11-11 \
   --output output/posts.csv
@@ -45,21 +38,20 @@ is for testing only and produces a potentially incomplete sample:
 
 ```bash
 python -m src.cli \
-  --username example_company \
+  --username example_account \
   --start 2026-08-11 \
   --end 2026-11-11 \
   --output output/posts_sample.csv \
   --max-posts 10
 ```
 
-Each successful run replaces the requested CSV and writes a sibling summary,
-for example `output/posts.summary.json`. The summary records the collection
-time, counts, completion status, and access limitations. Keep manual coding in
-a separate file such as `posts_coded.csv`.
-
-If anonymous access is restricted, the program reports the error, saves a
-failed run summary when possible, writes no CSV, and stops. It does not retry,
-prompt for authentication, load cookies, or attempt a bypass.
+An export replaces the requested CSV and writes a companion summary, for
+example `output/posts.summary.json`. The summary records the collection time,
+counts, completion status, and access limitations. If access fails before any
+posts can be inspected, the tool reports the failure and attempts to save a
+failed summary without writing a CSV. If traversal is interrupted after some
+posts have been inspected, the tool exports the records collected so far and
+marks the run as `partial`.
 
 ## Metadata collection behavior
 
@@ -68,27 +60,26 @@ option disabled, then uses metadata only. It stops after 10 consecutive posts
 older than the requested start date, reducing requests for older account
 history. A single old pinned post cannot trigger the stop because any newer or
 in-range post resets the count. The run summary records when this date-boundary
-stop was used. It includes single-image posts, standalone videos and Reels,
-and every carousel, including video-only carousels.
+stop was used. This rule assumes the profile timeline is mostly chronological,
+so unusual ordering can still lead to missed posts. The collector includes
+single-image posts, standalone videos and Reels, and carousels of any media mix.
 
-The collector uses the post shortcode, UTC timestamp, caption, engagement
-counts when available, and sidecar `is_video` flags. `post_type` is
-`single_image`, `single_video`, `carousel`, or `other` if Instagram exposes a
-new type that cannot yet be classified. It never reads or stores image/video
-URLs or media bytes. It reports a partial/incomplete traversal if Instagram
-errors partway through and does not claim the resulting records are complete.
+The collector deduplicates posts by shortcode and sorts them by UTC timestamp,
+then shortcode. `post_type` is `single_image`, `single_video` (including Reels),
+`carousel`, or `other` for an unclassified type. Each carousel occupies one row.
 
 ## CSV schema
 
 The exporter creates a UTF-8-with-BOM CSV in this stable column order:
 
 ```text
-post_id,username,date_utc,post_url,post_type,carousel_item_count,image_item_count,video_item_count,caption,likes,comments,gender_representation,ethnic_representation,sport,representation_notes,review_status
+post_id,username,date_utc,post_url,post_type,carousel_item_count,image_item_count,video_item_count,caption,likes,comments
 ```
 
-The five research columns at the end are always blank on initial export. Keep
-manual coding in a separate copy such as `posts_coded.csv`, since later
-collections will replace generated CSV files deterministically.
+`post_id` is the Instagram shortcode, and `post_url` links to the original
+post. Captions retain Unicode and line breaks. Unavailable engagement counts
+and carousel counts are left blank. Open the CSV in a spreadsheet or load it
+into another tool using the header above.
 
 ## Tests
 
@@ -100,7 +91,5 @@ python -m unittest discover -s tests -v
 
 ## Safety and privacy
 
-Do not commit passwords, cookies, session files, generated research data, or
-manually coded data. The included `.gitignore` excludes common session and
-output files. The collector uses only Instaloader metadata interfaces and
-never invokes media-download methods.
+The included `.gitignore` excludes common session files and generated exports
+under `output/`.
